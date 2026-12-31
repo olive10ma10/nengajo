@@ -274,6 +274,9 @@ const NAIYO={
   ]
 };
 for(const [a,b] of new URLSearchParams(location.hash.slice(1))) if(['to','k','m'].includes(a)) NAIYO[a]=b;
+/* 宛名の付いていないリンク＝だれにでも送れる年賀状。宛名の所に「林 隼矢 より」と出す */
+const MINNA=!new URLSearchParams(location.hash.slice(1)).has('to');
+if(MINNA&&!location.hash.includes('m=')) NAIYO.m='今年も\nよろしくお願いします';
 
 const $=s=>document.querySelector(s), rnd=(a,b)=>a+Math.random()*(b-a);
 let hayasa=window.hayasa||1;            // 試す時だけ早送りにする
@@ -355,8 +358,9 @@ $('#kitte').innerHTML=`<path d="M4 4h212v252H4z" fill="#fff" stroke="${INK}" str
   <text x="110" y="222" text-anchor="middle" font-size="31" fill="#fff" style="font-family:var(--dela);font-weight:400">ひつじ年</text>
   <g fill="none" stroke="${INK}" stroke-width="5" opacity=".8" transform="rotate(-12 214 232)"><circle cx="214" cy="232" r="56"/><path d="M160 218h108M160 247h108"/></g>
   <g fill="${INK}" opacity=".85" text-anchor="middle" font-size="22" transform="rotate(-12 214 232)"><text x="214" y="240">27.1.1</text><text x="214" y="208">年賀</text><text x="214" y="270">0時</text></g>`;
-$('#atena span').textContent=NAIYO.to+'　'+NAIYO.k;
-$('#atena span').style.fontSize=`calc(var(--u)*${Math.min(14,86/((NAIYO.to+NAIYO.k).length+1)/1.1)})`;
+const ATENA=MINNA?['林 隼矢','より']:[NAIYO.to,NAIYO.k];if(MINNA)$('#sashi').textContent='';
+$('#atena span').textContent=ATENA.join('　');
+$('#atena span').style.fontSize=`calc(var(--u)*${Math.min(14,86/(ATENA.join('').length+1)/1.1)})`;
 {let n=0;const p=$('#hitokoto p');for(const m of window.Intl?.Segmenter?[...new Intl.Segmenter('ja').segment(NAIYO.m)].map(x=>x.segment):NAIYO.m){   // 絵文字を途中で切らない（切ると❤️が黒くなる）
     if(m==='\n'){p.append(document.createElement('br'));continue}
   const s=document.createElement('span');s.textContent=m;s.style.animationDelay=.25+n++*.06+'s';p.append(s)}
