@@ -65,8 +65,8 @@ body{font-family:var(--maru);font-weight:900;color:var(--ink);user-select:none;-
   display:flex;justify-content:center;align-items:center;text-align:center;opacity:0;scale:.6}
 #hitokoto.kaku{opacity:1;scale:1;transition:scale .5s cubic-bezier(.3,1.7,.5,1),opacity .2s}
 #hitokoto p{line-height:1.45;padding:0 3%;word-break:auto-phrase;text-wrap:balance}
-#hitokoto span{opacity:0}
-#hitokoto.kaku span{animation:pon .4s cubic-bezier(.3,1.8,.5,1) forwards}
+#hitokoto .go{white-space:nowrap}#hitokoto .go span{opacity:0}
+#hitokoto.kaku .go span{animation:pon .4s cubic-bezier(.3,1.8,.5,1) forwards}
 @keyframes pon{from{opacity:0}to{opacity:1}}
 
 /* 手前に出てくる羊 */
@@ -95,6 +95,12 @@ body{font-family:var(--maru);font-weight:900;color:var(--ink);user-select:none;-
 #sub div{display:flex;gap:7px;justify-content:center;margin-top:9px}
 #sub i{width:10px;height:10px;border-radius:5px;border:2.5px solid var(--ink);transition:width .25s}
 #sub i.on{background:var(--ink);width:24px}
+/* その人との写真（リンクに p= がある時だけ。ひとことの後、おみくじの前） */
+#futari{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:16px 16px 96px;background:#1a0f2480;opacity:0}
+#futari figure{background:#fff;border:5px solid var(--ink);border-radius:14px;padding:12px 12px 14px;box-shadow:0 0 0 4px var(--ki),0 10px 0 #1a0f2455;max-width:100%}
+#futari img{display:block;max-width:min(78vw,380px);max-height:calc(100vh - 230px);max-height:calc(100dvh - 230px);border:3.5px solid var(--ink);border-radius:7px;-webkit-user-drag:none}
+#futari figcaption{font:900 min(5vw,20px)/1.4 var(--maru);text-align:center;padding-top:10px;width:0;min-width:100%;white-space:pre-line;overflow-wrap:anywhere;text-wrap:balance}
+#futari figcaption:empty{display:none}
 #fubuki{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 
 #btn{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);font:400 17px/1.2 var(--dela);
@@ -226,6 +232,7 @@ body{font-family:var(--maru);font-weight:900;color:var(--ink);user-select:none;-
   </section>
 </div></div></main>
 
+<div id="futari"><figure><img alt="いっしょの写真"><figcaption></figcaption></figure></div>
 <div id="mae"><div id="kasumi"></div><div id="dai1" aria-live="polite"><b></b></div><div id="sub" aria-live="polite"><span></span><div></div></div></div>
 <!-- おみくじ：境内（うしろ）→ 紙吹雪 → 札（いちばん手前） -->
 <div id="omi" aria-hidden="true"><svg id="keidai" viewBox="0 0 400 700" preserveAspectRatio="xMidYMax slice" stroke="#1a0f24" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
@@ -276,7 +283,7 @@ const NAIYO={
 for(const [a,b] of new URLSearchParams(location.hash.slice(1))) if(['to','k','m'].includes(a)) NAIYO[a]=b;
 /* 宛名の付いていないリンク＝だれにでも送れる年賀状。宛名の所に「林 隼矢 より」と出す */
 const MINNA=!new URLSearchParams(location.hash.slice(1)).has('to');
-if(MINNA&&!location.hash.includes('m=')) NAIYO.m='今年も\nよろしくお願いします';
+if(MINNA&&!new URLSearchParams(location.hash.slice(1)).has('m')) NAIYO.m='今年も\nよろしくお願いします';
 
 const $=s=>document.querySelector(s), rnd=(a,b)=>a+Math.random()*(b-a);
 let hayasa=window.hayasa||1;            // 試す時だけ早送りにする
@@ -361,10 +368,14 @@ $('#kitte').innerHTML=`<path d="M4 4h212v252H4z" fill="#fff" stroke="${INK}" str
 const ATENA=MINNA?['林 隼矢','より']:[NAIYO.to,NAIYO.k];if(MINNA)$('#sashi').textContent='';
 $('#atena span').textContent=ATENA.join('　');
 $('#atena span').style.fontSize=`calc(var(--u)*${Math.min(14,86/(ATENA.join('').length+1)/1.1)})`;
-{let n=0;const p=$('#hitokoto p');for(const m of window.Intl?.Segmenter?[...new Intl.Segmenter('ja').segment(NAIYO.m)].map(x=>x.segment):NAIYO.m){   // 絵文字を途中で切らない（切ると❤️が黒くなる）
-    if(m==='\n'){p.append(document.createElement('br'));continue}
-  const s=document.createElement('span');s.textContent=m;s.style.animationDelay=.25+n++*.06+'s';p.append(s)}
-  const g=NAIYO.m.split('\n');let f=8;const gyo=f=>g.reduce((a,x)=>a+Math.max(1,Math.ceil(x.length/Math.floor(74/f))),0);
+/* ひとこと：言葉のまとまりで折る。絵文字は途中で切らない（切ると❤️が黒くなる） */
+{let n=0;const p=$('#hitokoto p'),wake=(t,g)=>window.Intl?.Segmenter?[...new Intl.Segmenter('ja',{granularity:g}).segment(t)].map(x=>x.segment):[...t];
+  const gyo0=NAIYO.m.split('\n').map(x=>{const o=[];for(const w of wake(x,'word')){const l=o[o.length-1];
+    if(l&&!/[、。！？!?\s]$/.test(l)&&(/^[\p{P}\p{S}\p{Extended_Pictographic}\uFE0F\u200D]+$/u.test(w)&&(l+w).length<10||/^[ぁ-んー]{1,3}$/.test(w)&&(l+w).length<9)||l&&/^[、。！？!?]+$/.test(w)&&(l+w).length<10)o[o.length-1]+=w;
+    else if(w.length>9)o.push(...wake(w,'grapheme'));else o.push(w)}return o});
+  gyo0.forEach((g,i)=>{if(i)p.append(document.createElement('br'));for(const w of g){const t=document.createElement('span');t.className='go';for(const m of wake(w,'grapheme')){
+    const s=document.createElement('span');s.textContent=m;s.style.animationDelay=.25+n++*.06+'s';t.append(s)}p.append(t,document.createElement('wbr'))}});
+  let f=8;const gyo=f=>{const h=Math.floor(74/f);return gyo0.reduce((a,g)=>{let k=1,c=0;for(const w of g){if(c&&c+w.length>h){k++;c=0}c+=w.length}return a+k},0)};
   while(f>3.6&&gyo(f)*f*1.45>21)f-=.2;p.style.fontSize=`calc(var(--u)*${f*2})`}   // 層が2倍なので字も2倍
 
 /* ─── はがきの置き場所と、毎コマの描画 ─── */
@@ -424,7 +435,18 @@ async function mekuru(){
   owari=true;scene='kaku';
   $('#hitokoto').classList.add('kaku');oto.moko();[7,5,4,2,0].forEach((n,i)=>oto.ne(n,.2+i*.12));
   await sleep(500+NAIYO.m.length*60);fubuki(90);await sleep(900);
-  scene='yomu';botan('裏返して、おみくじを引く',kujiE)}
+  const u=await Promise.race([FUTARI,sleep(5000)]);
+  scene='yomu';if(u)botan('写真を見る',()=>futari(u));else botan('裏返して、おみくじを引く',kujiE)}
+
+/* その人との写真。暗号にして置いてあり、リンクの中の鍵で開く。開けない時は、とばしておみくじへ進む */
+const FUTARI=(async()=>{const q=new URLSearchParams(location.hash.slice(1)),m=/^([0-9a-f]{16})\.([\w-]{22})$/.exec(q.get('p')||'');if(!m)return null;
+  try{const r=await fetch(`s/${m[1]}.bin`);if(!r.ok)return null;const b=new Uint8Array(await r.arrayBuffer()),kb=Uint8Array.from(atob(m[2].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+    const key=await crypto.subtle.importKey('raw',kb,'AES-GCM',false,['decrypt']),d=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12));
+    const g=$('#futari img');g.src=URL.createObjectURL(new Blob([d],{type:'image/jpeg'}));await g.decode();$('#futari figcaption').textContent=q.get('pm')||'';return true}catch{return null}})();
+async function futari(){
+  if(dete>=0)return;botan();scene='shashin';const o=$('#futari'),f=o.firstElementChild;o.style.display='flex';oto.moko();
+  tween(300,e=>o.style.opacity=e);await tween(620,e=>f.style.transform=`translateY(${-Hh*(1-e)}px) rotate(${-14+12*e}deg)`,back);oto.don(.25);navigator.vibrate?.(20);[2,4,5,7].forEach((n,i)=>oto.ne(n,i*.1));fubuki(70);
+  await sleep(1100);botan('裏返して、おみくじを引く',async()=>{botan();await tween(320,e=>{o.style.opacity=1-e;f.style.transform=`translateY(${Hh*.7*e}px) rotate(${-2+10*e}deg)`},t=>t*t);o.style.display='none';kujiE()})}
 
 /* 羊が跳んできて、毛が開いて、中に写真が流れる。押すと次の写真へ */
 let dete=-1,tsugi=null;const mae=$('#mae');
