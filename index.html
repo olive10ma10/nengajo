@@ -357,7 +357,8 @@ $('#kitte').innerHTML=`<path d="M4 4h212v252H4z" fill="#fff" stroke="${INK}" str
   <g fill="${INK}" opacity=".85" text-anchor="middle" font-size="22" transform="rotate(-12 214 232)"><text x="214" y="240">27.1.1</text><text x="214" y="208">年賀</text><text x="214" y="270">0時</text></g>`;
 $('#atena span').textContent=NAIYO.to+'　'+NAIYO.k;
 $('#atena span').style.fontSize=`calc(var(--u)*${Math.min(14,86/((NAIYO.to+NAIYO.k).length+1)/1.1)})`;
-{let n=0;const p=$('#hitokoto p');for(const m of NAIYO.m){if(m==='\n'){p.append(document.createElement('br'));continue}
+{let n=0;const p=$('#hitokoto p');for(const m of window.Intl?.Segmenter?[...new Intl.Segmenter('ja').segment(NAIYO.m)].map(x=>x.segment):NAIYO.m){   // 絵文字を途中で切らない（切ると❤️が黒くなる）
+    if(m==='\n'){p.append(document.createElement('br'));continue}
   const s=document.createElement('span');s.textContent=m;s.style.animationDelay=.25+n++*.06+'s';p.append(s)}
   const g=NAIYO.m.split('\n');let f=8;const gyo=f=>g.reduce((a,x)=>a+Math.max(1,Math.ceil(x.length/Math.floor(74/f))),0);
   while(f>3.6&&gyo(f)*f*1.45>21)f-=.2;p.style.fontSize=`calc(var(--u)*${f*2})`}   // 層が2倍なので字も2倍
