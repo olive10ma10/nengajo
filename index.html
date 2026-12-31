@@ -129,8 +129,8 @@ body{font-family:var(--maru);font-weight:900;color:var(--ink);user-select:none;-
 /* 札 */
 .fuda{position:absolute;box-sizing:border-box;background:var(--kami);border:4px solid var(--ink);border-radius:13px;overflow:hidden;display:grid;
   grid-template-rows:1.12fr 1.36fr .98fr .98fr auto;color:var(--ink);--f:13px;--c1:#e2472f;--c2:#f0673a;--sen:#d5392c}
-.fuda.u0{--c1:#e2472f;--c2:#f26b3a;background:#fff3cf}
-.fuda.u1{--c1:#f08a24;--c2:#f79f3c}.fuda.u2{--c1:#f2b81f;--c2:#ffd23f}.fuda.u3{--c1:#3f9b62;--c2:#54b076}.fuda.u4{--c1:#3a86c8;--c2:#559cd8}.fuda.u5{--c1:#5a4a86;--c2:#6b5a99}.fuda.u6{--c1:#2a2340;--c2:#3a3157}
+.fuda.u0{background:#fff3cf}
+.fuda.u0{--c1:#e2472f;--c2:#f26b3a}.fuda.u1{--c1:#f08a24;--c2:#f79f3c}.fuda.u2{--c1:#b3203c;--c2:#d23a4c}.fuda.u3{--c1:#3f9b62;--c2:#54b076}.fuda.u4{--c1:#d93f78;--c2:#ee6496}.fuda.u5{--c1:#3a86c8;--c2:#559cd8}.fuda.u6{--c1:#f2b81f;--c2:#ffd23f}.fuda.u7{--c1:#2a2340;--c2:#40346b}
 .fuda>div{min-height:0;min-width:0}
 .fuda .atama{position:relative;overflow:hidden;border-bottom:4px solid var(--ink);background:repeating-conic-gradient(from 0deg at 50% 62%,var(--c1) 0 9deg,var(--c2) 9deg 18deg)}
 .fuda .atama svg{position:absolute;overflow:visible}
@@ -239,10 +239,12 @@ body{font-family:var(--maru);font-weight:900;color:var(--ink);user-select:none;-
   <path d="M112 306Q200 344 288 306" fill="none" stroke-width="17"/><path d="M112 306Q200 344 288 306" fill="none" stroke="#f4d58a" stroke-width="7"/><g id="musubi"></g>
   <g fill="#fff"><path d="M148 324h16l-6 12h10l-20 26 5-17h-9zM236 324h16l-6 12h10l-20 26 5-17h-9z" stroke-width="4"/></g></svg>
   <div id="hikari"></div>
-  <div id="tsutsu"><svg viewBox="0 0 200 330" stroke="#1a0f24" stroke-width="9" stroke-linejoin="round"><g id="bo0"><path d="M89-46h22V60H89z" fill="#f7dca4"/><path d="M89-46h22v24H89z" fill="#d5392c"/></g>
+  <div id="tsutsu"><svg viewBox="0 0 200 330" stroke="#1a0f24" stroke-width="9" stroke-linejoin="round"><clipPath id="ana"><path d="M60-200H140V40H123A23 10 0 0 1 77 40H60z"/></clipPath>
     <path d="M30 40 100 62 170 40V290L100 314 30 290z" fill="#d98f3f"/><path d="M30 40 64 56V303L30 290zM170 40 136 56V303L170 290z" fill="#b86f2b" stroke-width="7"/>
     <path d="M30 62 100 84 170 62V88L100 110 30 88zM30 250 100 274 170 250V276L100 300 30 276z" fill="#d5392c" stroke-width="7"/>
-    <path d="M30 40 64 22H136L170 40 136 57 100 62 64 57z" fill="#f4c27a"/><ellipse cx="100" cy="40" rx="15" ry="7" fill="#1a0f24" stroke="none"/>
+    <path d="M30 40 64 22H136L170 40 136 57 100 62 64 57z" fill="#f4c27a"/><ellipse cx="100" cy="40" rx="23" ry="10" fill="#1a0f24" stroke="none"/>
+    <!-- 棒は穴の手前のふちで切り取る。穴の中から出てくるように見せるため、ふたより後に描く -->
+    <g clip-path="url(#ana)"><g id="bo0" stroke-width="7"><path d="M90-46h20V70H90z" fill="#f7dca4"/><path d="M90-46h20v24H90z" fill="#d5392c"/></g></g>
     <path d="M70 120h60v124H70z" fill="#fff8e8" stroke-width="7"/><g fill="#1a0f24" stroke="none" text-anchor="middle" font-size="29" style="font-family:var(--dela);font-weight:400"><text x="100" y="149">お</text><text x="100" y="178">み</text><text x="100" y="207">く</text><text x="100" y="236">じ</text></g></svg></div>
   <div id="bo"><b></b></div>
   <div id="tansu"></div>
@@ -308,6 +310,7 @@ const TEN=(x,y=4)=>`<ellipse cx="${x}" cy="${y}" rx="8" ry="11" fill="${INK}"/><
 const KAO={   // 目と口。運勢ごとに変わる
   dai:sen('M-33 8q11-17 22 0M11 8q11-17 22 0',7.5)+`<path d="M-13 18q13 26 26 0z" fill="#d5392c" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`,
   kichi:ME+`<path d="M-10 20q10 19 20 0z" fill="#d5392c" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`,
+  kami:[-22,22].map(x=>`<path transform="translate(${x} 3) scale(.8)" d="M0-19 5.5-6.5 19-5.5 8.5 3.5 12 17 0 9.5-12 17-8.5 3.5-19-5.5-5.5-6.5z" fill="#ff9a2e" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`).join('')+`<path d="M-13 22q13 24 26 0z" fill="#d5392c" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`,
   chu:ME+KUCHI, sho:TEN(-21)+sen('M11 6q10-13 21 0')+sen('M-10 22q10 10 20 0',5.5),
   sue:ME+sen('M-9 25h18',5.5),
   kyo:TEN(-21,6)+TEN(21,6)+sen('M-34-10l17-7M34-10l-17-7',6)+sen('M-13 27q6-8 13 0 6 6 13-1',5.5)+`<path d="M56-34q-13 19 0 23 13-4 0-23z" fill="#8fd3f5" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`,
@@ -451,16 +454,18 @@ const jara=v=>{for(let i=0;i<3;i++)oto.hibiki(rnd(700,1700),rnd(500,900),.05,.05
 async function omikuji(){
   scene='omi';kuji=OMIKUJI.hiku(kuji?.n);fudaTsukuru(kuji);
   const moji=Promise.race([Promise.all([['400 30px "Dela Gothic One"'],['900 14px "Zen Maru Gothic"'],['700 14px "Zen Maru Gothic"']].map(([f])=>document.fonts.load(f,fuda.textContent+kuji.ban+kuji.na+OMIKUJI.kanji(99)))).catch(()=>{}),new Promise(r=>setTimeout(r,4000))]);
-  kami=[];fuda.style.visibility='hidden';ato.style.display='none';fudaba.classList.remove('on');bo.style.display=tan.style.display='none';tsu.style.display='block';$('#hikari').style.opacity=0;$('#bo0').setAttribute('transform','translate(0 90)');
+  kami=[];fuda.style.visibility='hidden';ato.style.display='none';fudaba.classList.remove('on');bo.style.display=tan.style.display='none';tsu.style.display='block';$('#hikari').style.opacity=0;$('#bo0').style.display='';$('#bo0').setAttribute('transform','translate(0 105)');
   if(!omi.classList.contains('on')){okuT(tsu,0,Hh);omi.classList.add('on');oto.ne(1);await tween(520,e=>omi.style.transform=`translateY(${Hh*(1-e)}px)`,out);omi.style.transform=''}
   oto.moko();await tween(560,e=>okuT(tsu,0,Hh*.8*(1-e)),back);
   await furu();
   /* 筒をかたむけると、棒が 1 本すべり出る */
   await tween(520,e=>okuT(tsu,0,-Hh*.05*e,152*e));jara(1);await sleep(160);
-  await tween(240,e=>$('#bo0').setAttribute('transform',`translate(0 ${90-96*e})`),out);oto.hibiki(900,420,.12,.2,'triangle');navigator.vibrate?.(25);await sleep(420);
+  await tween(420,e=>$('#bo0').setAttribute('transform',`translate(0 ${105-133*e})`),out);oto.hibiki(900,420,.12,.2,'triangle');navigator.vibrate?.(25);await sleep(420);
   bo.firstChild.textContent=kuji.ban;const bh=bo.offsetHeight||Math.min(Hh*.7,430);bo.style.display='block';
   bo.firstChild.style.fontSize=Math.min(46,bo.offsetHeight*.72/kuji.ban.length)+'px';oto.don(.35);
-  await tween(480,e=>{$('#hikari').style.opacity=.55*e;okuT(bo,0,Hh*.28*(1-e),28*(1-e)-4,.25+.75*e);okuT(tsu,0,-Hh*.05+Hh*e,152)},out);
+  /* 穴から出た棒が、その場所から回りながら手前へ来る */
+  const r0=$('#bo0').getBoundingClientRect(),ro=omi.getBoundingClientRect(),x0=r0.x+r0.width/2-ro.x-ro.width/2,y0=r0.y+r0.height/2-ro.y-ro.height/2,s0=116*tsu.offsetWidth/200/bo.offsetHeight;$('#bo0').style.display='none';
+  await tween(560,e=>{$('#hikari').style.opacity=.55*e;okuT(bo,x0*(1-e),y0*(1-e),152-156*e,s0+(1-s0)*e);okuT(tsu,0,-Hh*.05+Hh*e,152)},out);
   [2,4,5].forEach((n,i)=>oto.ne(n,i*.09));await sleep(1150);
   /* 番号の引き出し */
   const s=Math.floor((kuji.n-1)/20)*20+1;tan.innerHTML=Array.from({length:20},(_,i)=>`<i>${OMIKUJI.kanji(s+i)}</i>`).join('');tan.style.display='grid';
@@ -495,12 +500,13 @@ function oru(t,nagasa,gyo){const g=t.split('/'),n=g.length,memo={};
 const tooshi=t=>t.replaceAll('/','');
 /* 札を組み立てる。名前は人が入れる字なので textContent で入れる */
 function fudaTsukuru(k){
-  const l=k.lucky,ko=([m,t])=>`<div class="ko"><b>${m}</b><div class="ta" data-t="${t}"></div></div>`,ke=['#ffd23f','#fffdf6','#ffd0dc','#dff3c8','#c9ecff','#d9d2ec','#bfc4d6'][k.u],ba=HITSUJI.sagasu(k.uta),hk={ke,kao:k.kao,iro:k.iro[1],tabe:l.食べ物};
+  const l=k.lucky,ko=([m,t])=>`<div class="ko"><b>${m}</b><div class="ta" data-t="${t}"></div></div>`,ke=['#ffd23f','#fffdf6','#ffd0dc','#dff3c8','#fff0b8','#fffdf6','#c9ecff','#ffd23f'][k.u],ba=HITSUJI.sagasu(k.uta),hk={ke,kao:k.kao,iro:k.iro[1],tabe:l.食べ物};
   k.hitsuji=[ba,hk];
-  const hoshi=(x,y,s)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0-20Q3-3 20 0 3 3 0 20-3 3-20 0-3-3 0-20z" fill="${k.u===0?'#ffd23f':'#fff'}" stroke="${INK}" stroke-width="7" stroke-linejoin="round" paint-order="stroke"/>`;
+  const hoshi=(x,y,s)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0-20Q3-3 20 0 3 3 0 20-3 3-20 0-3-3 0-20z" fill="${k.u===6?'#fff':'#ffd23f'}" stroke="${INK}" stroke-width="7" stroke-linejoin="round" paint-order="stroke"/>`;
+  const ji=(t,y,z,iro)=>`<text x="200" y="${y}" font-size="${z}" fill="${iro}" stroke="${INK}" stroke-width="${z>180?42:36}" stroke-linejoin="round" paint-order="stroke" style="font-family:var(--dela);font-weight:400">${t}</text>`;
   fuda.className='fuda u'+k.u;fuda.innerHTML=`<div class="atama">
-      <svg class="un" viewBox="0 0 400 280" text-anchor="middle"><text x="200" y="214" font-size="196" fill="${k.u===0?'#ffd23f':'#fff'}" stroke="${INK}" stroke-width="42" stroke-linejoin="round" paint-order="stroke" style="${k.u>4?'font-family:var(--maru);font-weight:900':'font-family:var(--dela);font-weight:400'}">${k.na}</text>
-        ${k.u<3?(k.na.length>1?hoshi(196,18,1.05)+hoshi(8,258,1.05)+(k.u<2?hoshi(384,14,.95)+hoshi(396,262,1.2):''):hoshi(48,56,1.5)+hoshi(352,64,1.25)+hoshi(346,232,.95)+hoshi(50,226,1.1)):''}</svg>
+      <svg class="un" viewBox="0 0 400 280" text-anchor="middle">${k.kan?ji(k.kan,108,k.kan.length>2?88:118,'#fff')+ji('大吉',264,168,'#ffd23f'):ji('大吉',214,196,'#ffd23f')}
+        ${k.kan?[hoshi(62,62,1.1)+hoshi(340,56,1.25)+hoshi(108,26,.7)+hoshi(298,98,.7),hoshi(26,56,1.1)+hoshi(376,50,1.2),'',hoshi(-4,134,.95)+hoshi(404,134,.95)][k.kan.length-1]:hoshi(196,18,1.05)+hoshi(8,258,1.05)+hoshi(384,14,.95)+hoshi(396,262,1.2)}</svg>
       <svg class="hy" viewBox="${HITSUJI.waku(ba)}">${HITSUJI.e(ba,hk,1)}</svg>
       <div class="tan ban">${k.ban}</div><div class="tan na"></div></div>
     <div class="naka"><div class="uta"><div class="ta">${k.uta.map(x=>`<span>${x}</span>`).join('')}</div></div><div class="hyo"><div class="ta" data-t="${k.hyo}"></div></div>
@@ -548,9 +554,9 @@ async function hiraku(kara){
     await tween(i===3?560:430,e=>{su[i].style.transform=`rotateX(${-180*(1-e)}deg) translateZ(${-(1-e)}px)`;if(e>.5&&!mi){mi=true;su[i].children[0].style.visibility='visible';su[i].children[1].style.visibility='hidden';if(su[i+1])su[i+1].style.visibility=su[i+1].children[1].style.visibility='visible'}ba(0,my*(1-(i-1+e)/3),1)});
     oto.don(.16)}
   fuda.style.visibility='';ori.remove();fuda.classList.add('don');oto.don(.5);navigator.vibrate?.([30,40,60]);
-  const u=kuji.u;if(u<4)[[2,3,5,7,5,7],[2,3,5,7],[2,4,5],[2,4]][u].forEach((n,i)=>oto.ne(n,i*.1));else if(u===4)oto.ne(2);else{oto.hibiki(220,196,.5,.2,'triangle');oto.hibiki(175,130,.8,.2,'triangle',.35)}
-  if(u<3)fubuki([150,80,40][u]);     // 紙吹雪は札のうしろを落ちる
-  scene='fuda';await sleep(700);$('#mou').textContent=u>4?'枝に結んで引き直す':'もう一度引く';ato.style.display='flex'}
+  const u=kuji.u;(u>5?[2,3,5,7,5,7,5,7]:[2,3,5,7,5,7]).forEach((n,i)=>oto.ne(n,i*.1));
+  fubuki(u>5?220:150);     // 紙吹雪は札のうしろを落ちる
+  scene='fuda';await sleep(700);$('#mou').textContent='もう一度引く';ato.style.display='flex'}
 
 /* 羊を大きく見る（札の上の絵か「羊を見る」を押す） */
 const ookii=$('#ookii');
